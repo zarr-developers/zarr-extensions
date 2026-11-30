@@ -32,7 +32,7 @@ They do not affect encoding or decoding.
 
 ### Ternary logic
 
-For nullable boolean data (an [`enum`](../enum/README.md) with a `missing` variant and a `bool` variant), logical operators follow Kleene three-valued logic, with `missing` as the unknown value:
+For nullable boolean data (an [`union`](../union/README.md) with a `missing` variant and a `bool` variant), logical operators follow Kleene three-valued logic, with `missing` as the unknown value:
 
 | `a`       | `b`       | `a AND b` | `a OR b`  | `NOT a`   |
 | --------- | --------- | --------- | --------- | --------- |
@@ -51,7 +51,7 @@ This matches Julia's `missing`, R's `NA`, SQL `NULL`, and Apache Arrow and Polar
 ## Interoperability
 
 - The Apache Arrow `Null` logical type and the Polars `Null` data type are arrays whose every element is null. This is `missing`.
-- An Arrow or Polars nullable array of type `T` (a validity bitmap plus values) is an [`enum`](../enum/README.md) with variants `[missing, T]`. The tags are the validity bitmap.
+- An Arrow or Polars nullable array of type `T` (a validity bitmap plus values) is an [`union`](../union/README.md) with variants `[missing, T]`. The tags are the validity bitmap.
 - Julia `Missing` and `Union{T,Missing}`, and R `NA`, map the same way.
 
 ## Change log

@@ -1,19 +1,19 @@
-name: Enum examples
+name: Union examples
 
-# Runs the interoperability examples from data-types/enum/README.md against
+# Runs the interoperability examples from data-types/union/README.md against
 # real Arrow, Polars and DuckDB.
 
 on:
   push:
     branches: [main]
     paths:
-      - data-types/enum/**
-      - .github/workflows/enum-examples.yml
+      - data-types/union/**
+      - .github/workflows/union-examples.yml
   pull_request:
     branches: [main]
     paths:
-      - data-types/enum/**
-      - .github/workflows/enum-examples.yml
+      - data-types/union/**
+      - .github/workflows/union-examples.yml
 
 permissions:
   contents: read
@@ -29,4 +29,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy pyarrow polars duckdb pytest
-      - run: pytest -v data-types/enum/examples/test_interop.py
+      - run: pytest -v data-types/union/examples/test_interop.py

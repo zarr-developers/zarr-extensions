@@ -1,18 +1,18 @@
-# Enum data type
+# Union data type
 
-Defines `enum`, a [tagged union](https://en.wikipedia.org/wiki/Tagged_union) data type.
+Defines `union`, a [tagged union](https://en.wikipedia.org/wiki/Tagged_union) data type.
 Each element is exactly one of a fixed, ordered list of named variants, and each variant has its own payload data type.
 
-`enum` generalizes the [`optional` data type](https://github.com/zarr-developers/zarr-extensions/pull/33).
-An optional value is an `enum` with two variants, one carrying [`null`](../null/README.md) and one carrying the underlying type.
-An `enum` with a [`missing`](../missing/README.md) variant gives nullable data with ternary-logic semantics that matches Apache Arrow and Polars nulls.
+`union` generalizes the [`optional` data type](https://github.com/zarr-developers/zarr-extensions/pull/33).
+An optional value is a `union` with two variants, one carrying [`null`](../null/README.md) and one carrying the underlying type.
+A `union` with a [`missing`](../missing/README.md) variant gives nullable data with ternary-logic semantics that matches Apache Arrow and Polars nulls.
 
 Like Rust's `enum`, Julia's `Union{...}`, and Arrow's dense union.
 Unlike a C enumeration, which is the special case where every variant has data type `null`.
 
 ## Data type name
 
-The value of the `name` member of the data type MUST be `enum`.
+The value of the `name` member of the data type MUST be `union`.
 
 ## Configuration parameters
 
@@ -21,14 +21,14 @@ The value of the `name` member of the data type MUST be `enum`.
 A non-empty JSON array of variant objects.
 Each variant has these members:
 
-- `name`: a non-empty string. Names MUST be unique within the `enum`. Nested `enum` types have independent namespaces.
+- `name`: a non-empty string. Names MUST be unique within the `union`. Nested `union` types have independent namespaces.
 - `data_type`: the data type of the variant's payload. Any valid Zarr v3 data type (a string, or an object with `name` and optional `configuration`).
-  Variable-length data types and nested `enum` types are allowed.
+  Variable-length data types and nested `union` types are allowed.
   A variant that carries no information uses [`null`](../null/README.md) or [`missing`](../missing/README.md).
 
 The order of variants is significant.
 The _tag_ of a variant is its zero-based index in `variants`.
-New variants MAY be appended to extend an `enum`, but never inserted or reordered, since that would change the tag of stored data.
+New variants MAY be appended to extend a `union`, but never inserted or reordered, since that would change the tag of stored data.
 
 A variant whose data type is `null` or `missing` is a _unit variant_.
 All other variants are _payload variants_.
@@ -48,7 +48,7 @@ The `optional` data type with underlying type `uint8` is:
 
 ```json
 {
-  "name": "enum",
+  "name": "union",
   "configuration": {
     "variants": [
       { "name": "null", "data_type": "null" },
@@ -58,7 +58,7 @@ The `optional` data type with underlying type `uint8` is:
 }
 ```
 
-| `optional` fill value | `enum` fill value                        |
+| `optional` fill value | `union` fill value                        |
 | --------------------- | ---------------------------------------- |
 | `null`                | `{"variant": "null"}`                    |
 | `[42]`                | `{"variant": "some", "value": 42}`       |
@@ -73,7 +73,7 @@ Arrow- and Polars-compatible nullable `float64`:
 
 ```json
 {
-  "name": "enum",
+  "name": "union",
   "configuration": {
     "variants": [
       { "name": "missing", "data_type": "missing" },
@@ -91,7 +91,7 @@ Distinguishing the reason a measurement is absent:
 
 ```json
 {
-  "name": "enum",
+  "name": "union",
   "configuration": {
     "variants": [
       { "name": "missing", "data_type": "missing" },
@@ -109,7 +109,7 @@ with `"fill_value": {"variant": "missing"}`.
 
 ```json
 {
-  "name": "enum",
+  "name": "union",
   "configuration": {
     "variants": [
       { "name": "red", "data_type": "null" },
@@ -135,7 +135,7 @@ This is the `optional` data type.
 ```json
 {
   "data_type": {
-    "name": "enum",
+    "name": "union",
     "configuration": {
       "variants": [
         { "name": "none", "data_type": "null" },
@@ -146,7 +146,7 @@ This is the `optional` data type.
   "fill_value": { "variant": "none" },
   "codecs": [
     {
-      "name": "enum",
+      "name": "union",
       "configuration": {
         "tag_codecs": [{ "name": "packbits" }],
         "variant_codecs": {
@@ -175,7 +175,7 @@ Use `[missing, T]` for nullable data with Arrow, Polars, SQL, R or Julia `missin
 ```json
 {
   "data_type": {
-    "name": "enum",
+    "name": "union",
     "configuration": {
       "variants": [
         { "name": "missing", "data_type": "missing" },
@@ -186,7 +186,7 @@ Use `[missing, T]` for nullable data with Arrow, Polars, SQL, R or Julia `missin
   "fill_value": { "variant": "missing" },
   "codecs": [
     {
-      "name": "enum",
+      "name": "union",
       "configuration": {
         "tag_codecs": [{ "name": "packbits" }],
         "variant_codecs": {
@@ -208,11 +208,11 @@ import numpy as np, pyarrow as pa
 
 a = pa.array([1.5, None, 3.0, None])
 
-# Arrow -> enum: tags are the validity bitmap, payloads are the valid values.
+# Arrow -> union: tags are the validity bitmap, payloads are the valid values.
 tags = a.is_valid().to_numpy(zero_copy_only=False)        # [1, 0, 1, 0] as bool
 payloads = a.drop_null().to_numpy(zero_copy_only=False)   # [1.5, 3.0]
 
-# enum -> Arrow: scatter the payloads and mask the rest.
+# union -> Arrow: scatter the payloads and mask the rest.
 full = np.zeros(len(tags))
 full[tags] = payloads
 b = pa.array(full, mask=~tags)                            # [1.5, null, 3.0, null]
@@ -271,7 +271,7 @@ Here the variant names are required, because two variants with different types a
 ```json
 {
   "data_type": {
-    "name": "enum",
+    "name": "union",
     "configuration": {
       "variants": [
         { "name": "int", "data_type": "int64" },
@@ -282,7 +282,7 @@ Here the variant names are required, because two variants with different types a
   "fill_value": { "variant": "int", "value": 0 },
   "codecs": [
     {
-      "name": "enum",
+      "name": "union",
       "configuration": {
         "tag_codecs": [{ "name": "packbits" }],
         "variant_codecs": {
@@ -338,17 +338,17 @@ The same data in other systems:
 
 ## Codec compatibility
 
-### `enum` codec
+### `union` codec
 
-The [`enum` codec](../../codecs/enum/README.md) is the primary array-to-bytes codec for this data type.
+The [`union` codec](../../codecs/union/README.md) is the primary array-to-bytes codec for this data type.
 It encodes the tags and each variant's payloads separately, each with its own codec chain.
 
 ### Other codecs
 
-Other array-to-bytes codecs do not support `enum` unless they define an encoding for it.
-The `bytes` codec does not support `enum`.
-Codecs that only change shape (e.g. `transpose`, `reshape`) SHOULD support `enum`.
-Users are RECOMMENDED to use the `enum` codec as the sole top-level codec.
+Other array-to-bytes codecs do not support `union` unless they define an encoding for it.
+The `bytes` codec does not support `union`.
+Codecs that only change shape (e.g. `transpose`, `reshape`) SHOULD support `union`.
+Users are RECOMMENDED to use the `union` codec as the sole top-level codec.
 
 ## In-memory representation
 
@@ -364,7 +364,7 @@ Suggested mappings, which are not normative:
 | Polars             | Nulls for `[missing, T]`; `Enum`/`Struct` for other cases                      |
 | NumPy              | `numpy.ma.MaskedArray` for `[missing, T]`                                      |
 
-Arrow type ids are `int8`, so an `enum` with more than 128 variants has no direct dense-union mapping.
+Arrow type ids are `int8`, so a `union` with more than 128 variants has no direct dense-union mapping.
 
 ## Compatible Implementations
 

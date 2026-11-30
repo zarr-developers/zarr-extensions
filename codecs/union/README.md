@@ -1,6 +1,6 @@
-# Enum codec
+# Union codec
 
-Defines an `array -> bytes` codec for the [`enum`](../../data-types/enum/README.md) data type.
+Defines an `array -> bytes` codec for the [`union`](../../data-types/union/README.md) data type.
 It stores the tag of each element (which variant it is) separately from the payloads, and stores the payloads of each variant separately from each other.
 Every part has its own codec chain.
 
@@ -9,7 +9,7 @@ The one difference is the fill value of the tag array, which matters only to fil
 
 ## Codec name
 
-The value of the `name` member in the codec object MUST be `enum`.
+The value of the `name` member in the codec object MUST be `union`.
 
 ## Configuration parameters
 
@@ -19,7 +19,7 @@ An array of codec configurations, applied as a codec chain to the array of tags.
 The tag array has:
 
 - the shape of the chunk,
-- a data type of `bool` if the `enum` has exactly two variants (`false` = tag 0, `true` = tag 1), otherwise the smallest of `uint8`, `uint16`, `uint32`, `uint64` that can hold the largest tag, and
+- a data type of `bool` if the `union` has exactly two variants (`false` = tag 0, `true` = tag 1), otherwise the smallest of `uint8`, `uint16`, `uint32`, `uint64` that can hold the largest tag, and
 - a fill value equal to the tag of the fill value's variant.
 
 ### `variant_codecs`
@@ -31,7 +31,7 @@ The payloads of a variant form a one-dimensional array with:
 
 - the data type of the variant,
 - shape `[N]`, where `N` is the number of elements in the chunk with that tag, and
-- a fill value that is the `value` of the `enum` fill value if the fill value's variant is this variant, and otherwise undefined.
+- a fill value that is the `value` of the `union` fill value if the fill value's variant is this variant, and otherwise undefined.
 
 The elements are in lexicographical (C) order of their position in the chunk.
 Codecs whose encoded form depends on the fill value (e.g. `sharding_indexed`) MUST NOT be used where the fill value is undefined.
@@ -43,7 +43,7 @@ An `optional`-equivalent `float32` array, with a bit-packed tag and compressed p
 ```json
 {
   "data_type": {
-    "name": "enum",
+    "name": "union",
     "configuration": {
       "variants": [
         { "name": "null", "data_type": "null" },
@@ -54,7 +54,7 @@ An `optional`-equivalent `float32` array, with a bit-packed tag and compressed p
   "fill_value": { "variant": "null" },
   "codecs": [
     {
-      "name": "enum",
+      "name": "union",
       "configuration": {
         "tag_codecs": [{ "name": "packbits" }],
         "variant_codecs": {
@@ -69,11 +69,11 @@ An `optional`-equivalent `float32` array, with a bit-packed tag and compressed p
 }
 ```
 
-A four-variant `enum` with a `uint8` tag array:
+A four-variant `union` with a `uint8` tag array:
 
 ```json
 {
-  "name": "enum",
+  "name": "union",
   "configuration": {
     "tag_codecs": [
       { "name": "bytes" },
@@ -89,7 +89,7 @@ A four-variant `enum` with a `uint8` tag array:
 
 ## Encoded format
 
-Let the _stored variants_ be the payload variants of the `enum`, in `variants` order.
+Let the _stored variants_ be the payload variants of the `union`, in `variants` order.
 The encoded chunk is:
 
 1. 8 bytes: length in bytes of the encoded tags (u64 little-endian).
@@ -119,7 +119,7 @@ For `[null, T]` this is the `optional` layout: a 16 byte header (mask length, da
 
 ### Sharding
 
-It is RECOMMENDED to put the `enum` codec inside `sharding_indexed` rather than the reverse, for the reasons given for the `optional` codec: the payload array shape `[N]` varies per chunk and does not divide evenly into inner chunks.
+It is RECOMMENDED to put the `union` codec inside `sharding_indexed` rather than the reverse, for the reasons given for the `optional` codec: the payload array shape `[N]` varies per chunk and does not divide evenly into inner chunks.
 
 ## Compatible Implementations
 

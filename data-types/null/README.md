@@ -3,7 +3,7 @@
 Defines `null`, a zero-size data type with exactly one value, "nothing".
 
 `null` is the unit type: it carries no information, and every element of a `null` array is the same value.
-It exists primarily as the payload data type of payload-free variants of the [`enum`](../enum/README.md) data type.
+It exists primarily as the payload data type of payload-free variants of the [`union`](../union/README.md) data type.
 
 ## Data type name
 
