@@ -58,7 +58,7 @@ satisfied:
 
 - If `input_dims` specifies `k > 0` input dimensions:
 
-  `prod(B_shape[:i]) == prod(A_shape[input_dims[0]])` and
+  `prod(B_shape[:i]) == prod(A_shape[:input_dims[0]])` and
   `prod(B_shape[i+1:]) == prod(A_shape[input_dims[k-1]+1:])`.
 
 These two constraints ensure that if the size of output dimension `i` is
