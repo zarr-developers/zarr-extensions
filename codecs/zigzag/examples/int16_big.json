@@ -1,0 +1,14 @@
+{
+  "data_type": "int16",
+  "codecs": [
+    {
+      "name": "zigzag"
+    },
+    {
+      "name": "bytes",
+      "configuration": {
+        "endian": "big"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "data_type": "int8",
+  "codecs": [
+    {
+      "name": "zigzag"
+    },
+    {
+      "name": "bytes"
+    }
+  ]
+}

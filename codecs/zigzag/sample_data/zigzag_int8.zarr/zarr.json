@@ -21,7 +21,10 @@
       "name": "zigzag"
     },
     {
-      "name": "bytes"
+      "name": "bytes",
+      "configuration": {
+        "endian": "little"
+      }
     }
   ]
 }

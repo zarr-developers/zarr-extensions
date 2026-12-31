@@ -1,0 +1,12 @@
+{
+  "data_type": "int32",
+  "codecs": [
+    "zigzag",
+    {
+      "name": "bytes",
+      "configuration": {
+        "endian": "little"
+      }
+    }
+  ]
+}
