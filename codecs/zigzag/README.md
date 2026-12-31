@@ -13,6 +13,24 @@ This codec changes the data type and leaves the shape unchanged:
 
 The encoded type is unsigned because the most negative value of an `N`-bit signed integer maps to `2^N - 1`, which does not fit in the signed type.
 
+## Use cases
+
+This codec is useful when signed values are small in magnitude and both positive and negative values are common. In two's complement, a small negative number sets every high bit. After ZigZag coding, the same number becomes a small unsigned value, so those high bits are zero. A later compressor such as `zstd`, `gzip`, or `blosc` can then see repeated high zero bytes.
+
+The usual case is a signed residual: the difference between neighbouring samples, a prediction error, or another transform whose output stays near zero and changes sign. Examples include slowly varying sensor traces, quantised coordinates, and image or audio prediction residuals. This codec does not compute those differences. It only remaps the signed integers it receives.
+
+For example, these `int32` residuals are stored as little-endian bytes:
+
+| Residual | Two's complement bytes | ZigZag value | ZigZag bytes |
+| ---: | --- | ---: | --- |
+| 0 | `00 00 00 00` | 0 | `00 00 00 00` |
+| -1 | `ff ff ff ff` | 1 | `01 00 00 00` |
+| 1 | `01 00 00 00` | 2 | `02 00 00 00` |
+| -2 | `fe ff ff ff` | 3 | `03 00 00 00` |
+| 2 | `02 00 00 00` | 4 | `04 00 00 00` |
+
+The codec is a poor fit when the values are already unsigned, or when they are large and do not cluster near zero. ZigZag coding roughly doubles a positive value, so applying it to large positive integers can make later compression worse. Unsigned residuals should be compressed directly.
+
 ## Codec metadata
 
 This codec is declared in metadata as a JSON object, or as the short-hand name `"zigzag"`.
@@ -166,8 +184,6 @@ The mapping does not depend on byte order. For example, the same values stored a
 Further metadata examples are in the [examples](./examples) directory.
 
 ## Compatibility
-
-Note: ZigZag coding is commonly applied after a delta transform, because small positive and negative differences then become small unsigned values. This codec does not itself compute differences.
 
 A reference implementation is the Numcodecs `ZigZag` filter in [zarr-developers/numcodecs#937](https://github.com/zarr-developers/numcodecs/pull/937). That filter uses the identifier `zigzag`. Its configuration includes the signed NumPy dtype, because a Zarr v2 filter is not given the array data type by its position in the codec chain. For `int8`, `int16`, `int32`, and `int64`, the values it produces match this specification.
 
